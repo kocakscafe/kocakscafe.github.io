@@ -381,9 +381,24 @@ footer p{margin:0;max-width:640px;opacity:.85}
 @keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.15,1.5)}}
 @keyframes rb{0%,80%,100%{transform:rotate(0)}84%{transform:rotate(16deg)}88%{transform:rotate(-14deg)}92%{transform:rotate(9deg)}96%{transform:rotate(-5deg)}}
 
-.ov{position:fixed;inset:0;z-index:60;background:rgba(15,10,5,.6);display:none;align-items:center;justify-content:center;padding:16px}
-.ov.on{display:flex}
-.md{background:var(--card);color:var(--ink);border-radius:24px;max-width:520px;width:100%;max-height:92vh;overflow:auto;position:relative;animation:pop .25s ease-out}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(15,10,5,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex;animation:ovIn .35s ease both}
+@keyframes ovIn{from{background:rgba(15,10,5,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}}
+.md{background:var(--card);color:var(--ink);border-radius:24px;max-width:520px;width:100%;max-height:92vh;overflow:auto;overscroll-behavior:contain;position:relative;animation:pop .35s cubic-bezier(.2,.85,.25,1)}
+/* ürün detayı: karttan büyüyen fotoğraf, sırayla beliren içerik */
+.md.prod{animation:none;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.md .im{overflow:hidden}
+.md.prod .im img{transform-origin:50% 0;will-change:transform}
+.md.prod .b>*,.md.prod .facts>div{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.16s + var(--i,0) * .055s)}
+@keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(5px)}}
+.md.prod .pr{display:inline-block;position:relative;overflow:hidden;padding:2px 2px 4px}
+.md.prod .pr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;animation:line .7s cubic-bezier(.2,.8,.2,1) .55s forwards}
+@keyframes line{to{transform:scaleX(1)}}
+.md .grab{display:none}
+.fly{position:fixed;z-index:70;object-fit:cover;pointer-events:none;box-shadow:0 24px 60px rgba(0,0,0,.35);will-change:left,top,width,height}
+.pc,.fcard,.al-row{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .3s;-webkit-tap-highlight-color:transparent}
+.pc:active,.fcard:active,.al-row:active{transform:scale(.97)}
+@media (hover:hover){.pc:hover,.fcard:hover{box-shadow:0 10px 28px rgba(23,19,14,.1);transform:translateY(-2px)}}
 @keyframes pop{from{transform:translateY(20px);opacity:0}}
 .md .im{aspect-ratio:4/3;background:var(--bg2)}
 .md .b{padding:20px 22px 24px}
@@ -426,6 +441,8 @@ footer p{margin:0;max-width:640px;opacity:.85}
  .pc .t{flex-direction:column;gap:2px}
  .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .md{border-radius:22px 22px 0 0;max-height:94vh}.ov{align-items:end;padding:0}
+ @keyframes pop{from{transform:translateY(100%)}}
+ .md .grab{display:block;position:absolute;left:50%;top:8px;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.3);z-index:3}
 }
 </style>
 <div class="fab-wrap"><button class="fab" id="fab" type="button"><span class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><span id="fabText">Garson Çağır</span></button></div>
@@ -562,12 +579,16 @@ function renderList() {
 }
 
 /* ürün detayı */
-function openProduct(id) {
+function openProduct(id, srcEl) {
   const p = menu.products.find((x) => x.id === id); if (!p) return;
+  /* kaynak kartın fotoğrafı (uçuş animasyonu için) — içerik değişmeden önce ölçülür */
+  const sIm = srcEl && srcEl.querySelector('.im'), sImg = sIm && !sIm.querySelector('.ph0') && sIm.querySelector('img');
+  const fly = !RMQ.matches && sImg && sImg.complete && sImg.naturalWidth ? { im: sIm, r: sIm.getBoundingClientRect(), src: sImg.currentSrc || sImg.src, rad: radOf(sIm) } : null;
+  prodSrc = { id, sel: srcEl && srcEl.classList.contains('fcard') ? '.fcard' : '.pc' };
   const c = menu.categories.find((x) => x.id === p.category_id);
   const out = p.is_available === false;
   mode = 'product';
-  $('#md').innerHTML = `<button type="button" class="cl" aria-label="Kapat">×</button><div class="im">${img(p.photo, p.name, 'modal')}</div>
+  $('#md').innerHTML = `<span class="grab" aria-hidden="true"></span><button type="button" class="cl" aria-label="Kapat">×</button><div class="im">${img(p.photo, p.name, 'modal')}</div>
     <div class="b"><span class="c">${esc(c ? c.name : '')}</span><h3>${esc(p.name)}</h3>
     ${p.description ? `<p>${esc(p.description)}</p>` : ''}
     <div class="tags">${out ? '<span class="tag out">Şu an tükendi</span>' : ''}</div>
@@ -578,9 +599,10 @@ function openProduct(id) {
     </dl></div>`;
   $('#md .cl').addEventListener('click', closeOv);
   openOv();
+  animateProductIn(fly);
 }
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('.pc,.fcard,.al-row'); if (b && b.dataset.id) return openProduct(b.dataset.id);
+  const b = e.target.closest('.pc,.fcard,.al-row'); if (b && b.dataset.id) return openProduct(b.dataset.id, b);
   const a = e.target.closest('[data-alv]'); if (a) openAllergen(a.dataset.alv);
 });
 
@@ -766,8 +788,88 @@ $('#tablePill').addEventListener('click', () => openCall('tables'));
 const KIND = { waiter: 'Garson çağrıldı', bill: 'Hesap istendi' };
 let call = store.get(CALL_KEY); if (call && Date.now() - call.at > 20 * 60e3) { call = null; store.del(CALL_KEY); }
 let mode = null, sending = false, err = '', pollT = 0;
-function openOv() { $('#ov').classList.add('on'); }
-function closeOv() { $('#ov').classList.remove('on'); mode = null; }
+/* ---------- pencere animasyonları ---------- */
+const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
+const EASE = 'cubic-bezier(.2,.85,.25,1)';
+const isSheet = () => innerWidth <= 600;
+let prodSrc = null, closing = 0;
+function radOf(el) { const r = getComputedStyle(el).borderRadius; return r && r !== '0px' ? r : '20px 20px 0 0'; }
+function flyImg(src, a, b, ra, rb, dur) {
+  const f = document.createElement('img'); f.className = 'fly'; f.alt = ''; f.src = src; document.body.appendChild(f);
+  const box = (r, rad) => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: rad });
+  const an = f.animate([box(a, ra), box(b, rb)], { duration: dur, easing: EASE, fill: 'forwards' });
+  return { f, an };
+}
+function animateProductIn(fly) {
+  const md = $('#md');
+  md.querySelectorAll('.b>*, .facts>div').forEach((el, i) => el.style.setProperty('--i', i));
+  if (RMQ.matches) return;
+  const tIm = md.querySelector('.im'), tImg = tIm && tIm.querySelector('img');
+  const to = tIm && tIm.getBoundingClientRect();
+  md.animate(isSheet() ? [{ transform: 'translateY(100%)' }, { transform: 'none' }]
+    : [{ transform: 'translateY(30px) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: EASE });
+  if (!fly || !to || !tImg) return;
+  tImg.style.opacity = '0'; fly.im.style.visibility = 'hidden';
+  const { f, an } = flyImg(fly.src, fly.r, to, fly.rad, isSheet() ? '22px 22px 0 0' : '24px 24px 0 0', 560);
+  an.onfinish = () => {
+    fly.im.style.visibility = '';
+    const reveal = () => { tImg.style.opacity = ''; f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }).onfinish = () => f.remove(); };
+    if (tImg.complete && tImg.naturalWidth) reveal(); else { tImg.addEventListener('load', reveal, { once: true }); tImg.addEventListener('error', reveal, { once: true }); setTimeout(reveal, 1500); }
+  };
+}
+function openOv() {
+  const ov = $('#ov'), md = $('#md');
+  if (closing) { clearTimeout(closing); closing = 0; ov.getAnimations().forEach((a) => a.cancel()); md.getAnimations().forEach((a) => a.cancel()); document.querySelectorAll('.fly').forEach((f) => f.remove()); }
+  md.style.transform = ''; md.scrollTop = 0;
+  md.classList.toggle('prod', mode === 'product');
+  ov.classList.add('on');
+}
+function closeOv() {
+  const ov = $('#ov'), md = $('#md');
+  if (!ov.classList.contains('on') || closing) return;
+  const wasProd = mode === 'product'; mode = null;
+  if (RMQ.matches) { ov.classList.remove('on'); return; }
+  let dur = 300;
+  /* ürün açıksa fotoğraf kartına geri uçar */
+  if (wasProd && prodSrc) {
+    const q = (sel) => document.querySelector(`${sel}[data-id="${CSS.escape(prodSrc.id)}"] .im`);
+    const card = q(prodSrc.sel) || q('.pc'), mIm = md.querySelector('.im'), mImg = mIm && mIm.querySelector('img');
+    const to = card && card.getBoundingClientRect();
+    if (card && mImg && mImg.naturalWidth && to.width && to.bottom > 0 && to.top < innerHeight) {
+      dur = 460;
+      const { f, an } = flyImg(mImg.currentSrc || mImg.src, mIm.getBoundingClientRect(), to, isSheet() ? '22px 22px 0 0' : '24px 24px 0 0', radOf(card), dur);
+      mImg.style.opacity = '0'; card.style.visibility = 'hidden';
+      an.onfinish = () => { card.style.visibility = ''; f.remove(); };
+    }
+  }
+  const from = md.style.transform || 'none';
+  md.animate(isSheet() ? [{ transform: from }, { transform: 'translateY(100%)' }]
+    : [{ transform: 'none', opacity: 1 }, { transform: 'translateY(24px) scale(.95)', opacity: 0 }], { duration: dur, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+  ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: dur, easing: 'ease', fill: 'forwards' });
+  closing = setTimeout(() => {
+    closing = 0; ov.classList.remove('on'); md.style.transform = '';
+    ov.getAnimations().forEach((a) => a.cancel()); md.getAnimations().forEach((a) => a.cancel());
+  }, dur);
+}
+/* telefonda pencereyi aşağı kaydırarak kapatma + fotoğrafta derinlik */
+(() => {
+  const md = $('#md'); let d = null;
+  md.addEventListener('touchstart', (e) => { d = isSheet() && md.scrollTop <= 0 && !closing ? { y: e.touches[0].clientY, dy: 0 } : null; }, { passive: true });
+  md.addEventListener('touchmove', (e) => {
+    if (!d) return; d.dy = e.touches[0].clientY - d.y;
+    if (d.dy > 0 && md.scrollTop <= 0) { md.style.transition = 'none'; md.style.transform = `translateY(${d.dy}px)`; } else if (d.dy < 0) { md.style.transform = ''; d = null; }
+  }, { passive: true });
+  md.addEventListener('touchend', () => {
+    if (!d) return; const dy = d.dy; d = null; md.style.transition = '';
+    if (dy > 110) closeOv();
+    else if (dy > 0) { const t = md.style.transform; md.style.transform = ''; md.animate([{ transform: t }, { transform: 'none' }], { duration: 300, easing: EASE }); }
+  });
+  md.addEventListener('scroll', () => {
+    if (!md.classList.contains('prod') || RMQ.matches) return;
+    const im = md.querySelector('.im img'), st = Math.max(0, md.scrollTop);
+    if (im) im.style.transform = st ? `translateY(${st * 0.35}px) scale(${1 + st / 900})` : '';
+  }, { passive: true });
+})();
 $('#ov').addEventListener('click', (e) => { if (e.target.id === 'ov') closeOv(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOv(); });
 function openCall(m) {
