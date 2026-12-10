@@ -49,6 +49,66 @@ const DEFAULTS = {
     'Combo tabagı': ['gluten', 'sut', 'yumurta'], 'Karışık tost': ['gluten', 'sut'], 'Kaşarlı tost': ['gluten', 'sut'],
     'Makarna': ['gluten', 'sut', 'yumurta'], 'Patates': [],
   },
+  // Ürün fotoğrafları (her ürüne ayrı; Pexels lisansı). Yönetici Menü > Ürünler'den değiştirebilir.
+  photos: {
+    "Türk kahvesi": "lib:u-turk-kahvesi",
+    "Türk kahvesi dapıl": "lib:u-turk-kahvesi-dapil",
+    "Dibek kahvesi": "lib:u-dibek-kahvesi",
+    "Menengiç kahvesi": "lib:u-menengic-kahvesi",
+    "Espreso": "lib:u-espreso",
+    "Filtre kahve": "lib:u-filtre-kahve",
+    "Nescaffe": "lib:u-nescaffe",
+    "Beyaz mocha": "lib:u-beyaz-mocha",
+    "Mocha": "lib:u-mocha",
+    "Sıcak kahveler/Karamel latte": "lib:u-sicak-kahveler-karamel-latte",
+    "Ice americano": "lib:u-ice-americano",
+    "Ice filtre": "lib:u-ice-filtre",
+    "Ice mocha": "lib:u-ice-mocha",
+    "Beyaz ıce mocha": "lib:u-beyaz-ice-mocha",
+    "Ice karemel maccihato": "lib:u-ice-karemel-maccihato",
+    "Soğuk kahveler/Karamel latte": "lib:u-soguk-kahveler-karamel-latte",
+    "Salep": "lib:u-salep",
+    "Kupa oralet": "lib:u-kupa-oralet",
+    "Karadut oralet": "lib:u-karadut-oralet",
+    "Portakal oralet": "lib:u-portakal-oralet",
+    "Elma oralet": "lib:u-elma-oralet",
+    "Çilek oralet": "lib:u-cilek-oralet",
+    "Şeftali oralet": "lib:u-seftali-oralet",
+    "Muz oralet": "lib:u-muz-oralet",
+    "Atom oralet": "lib:u-atom-oralet",
+    "Kivi oralet": "lib:u-kivi-oralet",
+    "Churcıl": "lib:u-churcil",
+    "Elmalı soda": "lib:u-elmali-soda",
+    "Karışık soda karadutlu": "lib:u-karisik-soda-karadutlu",
+    "Karpuz çilek soda": "lib:u-karpuz-cilek-soda",
+    "Limon soda": "lib:u-limon-soda",
+    "Mango ananas soda": "lib:u-mango-ananas-soda",
+    "Kola": "lib:u-kola",
+    "Fanta": "lib:u-fanta",
+    "Fındıklı kola": "lib:u-findikli-kola",
+    "Enerji içeçegi": "lib:u-enerji-icecegi",
+    "Fındıklı enerji": "lib:u-findikli-enerji",
+    "Ice. Tea": "lib:u-ice-tea",
+    "Ictea": "lib:u-ictea",
+    "Nar portakal suyu": "lib:u-nar-portakal-suyu",
+    "Fındıklı meyvesuyu": "lib:u-findikli-meyvesuyu",
+    "Milkshake çilek": "lib:u-milkshake-cilek",
+    "Milkshake çikolata": "lib:u-milkshake-cikolata",
+    "Milkshake karamel": "lib:u-milkshake-karamel",
+    "Tatlılar/Açık büfe": "lib:u-tatlilar-acik-bufe",
+    "Browni": "lib:u-browni",
+    "Çikolata cup": "lib:u-cikolata-cup",
+    "Çilekli pasta": "lib:u-cilekli-pasta",
+    "Ekler": "lib:u-ekler",
+    "Magnolya çikolata": "lib:u-magnolya-cikolata",
+    "Magnolya çilek": "lib:u-magnolya-cilek",
+    "Magnolya muz": "lib:u-magnolya-muz",
+    "Sütlaç": "lib:u-sutlac",
+    "Waffel": "lib:u-waffel",
+    "Ayvalık tost": "lib:u-ayvalik-tost",
+    "Karışık tost": "lib:u-karisik-tost",
+    "Kaşarlı tost": "lib:u-kasarli-tost",
+  },
   // Sağlık ve bilgilendirme
   healthIntro: 'Ürünlerimizin içerik, alerjen ve enerji bilgilerini ürün detayında bulabilirsiniz. Gıda alerjiniz veya intoleransınız varsa lütfen siparişten önce personelimize bildirin.',
   allergenNote: 'Ürünlerimiz aynı mutfakta hazırlandığından alerjen içermeyen ürünlerde de eser miktarda çapraz bulaşma olabilir.',
@@ -130,7 +190,8 @@ const CAT_RULES = [[/soguk kahve/, 'icelatte'], [/sicak kahve|kahve/, 'latte'], 
   [/makarna/, 'alfredo'], [/pizza/, 'margherita'], [/burger/, 'klasikb'], [/tatli/, 'cheesecake'], [/soguk/, 'limonata'], [/sicak/, 'bitki'],
   [/cay/, 'cay'], [/mocktail|kokteyl|shake/, 'milkshake'], [/nargile/, 'nargile']];
 /* Hazır fotoğraf kütüphanesi (Pexels lisansı) */
-const LIBRARY = ["akdeniz", "alfredo", "americano", "arrabbiata", "atistirma", "ayran", "berry", "bitki", "bonfile", "borek", "cappuccino", "cay", "cheddar", "cheesecake", "cilekli", "corba", "dondurma", "dortpeynir", "fincancay", "icelatte", "kahvalti", "karides", "karisik", "keci", "klasikb", "kofte", "latte", "levrek", "limonata", "lule", "mantarb", "mantarli", "margherita", "menemen", "milkshake", "mojito", "nargile", "omlet", "passion", "patates", "pesto", "portakal", "premium", "serpme", "sezar", "sicakcik", "sis", "smoothie", "soda", "su", "sucuk", "sufle", "tavukb", "tiramisu"];
+const PHOTO_LABELS = {"u-turk-kahvesi": "Türk kahvesi", "u-turk-kahvesi-dapil": "Türk kahvesi dapıl", "u-dibek-kahvesi": "Dibek kahvesi", "u-menengic-kahvesi": "Menengiç kahvesi", "u-espreso": "Espreso", "u-filtre-kahve": "Filtre kahve", "u-nescaffe": "Nescaffe", "u-beyaz-mocha": "Beyaz mocha", "u-mocha": "Mocha", "u-sicak-kahveler-karamel-latte": "Karamel latte (sıcak)", "u-ice-americano": "Ice americano", "u-ice-filtre": "Ice filtre", "u-ice-mocha": "Ice mocha", "u-beyaz-ice-mocha": "Beyaz ıce mocha", "u-ice-karemel-maccihato": "Ice karemel maccihato", "u-soguk-kahveler-karamel-latte": "Karamel latte (soğuk)", "u-salep": "Salep", "u-kupa-oralet": "Kupa oralet", "u-karadut-oralet": "Karadut oralet", "u-portakal-oralet": "Portakal oralet", "u-elma-oralet": "Elma oralet", "u-cilek-oralet": "Çilek oralet", "u-seftali-oralet": "Şeftali oralet", "u-muz-oralet": "Muz oralet", "u-atom-oralet": "Atom oralet", "u-kivi-oralet": "Kivi oralet", "u-churcil": "Churcıl", "u-elmali-soda": "Elmalı soda", "u-karisik-soda-karadutlu": "Karışık soda karadutlu", "u-karpuz-cilek-soda": "Karpuz çilek soda", "u-limon-soda": "Limon soda", "u-mango-ananas-soda": "Mango ananas soda", "u-kola": "Kola", "u-fanta": "Fanta", "u-findikli-kola": "Fındıklı kola", "u-enerji-icecegi": "Enerji içeçegi", "u-findikli-enerji": "Fındıklı enerji", "u-ice-tea": "Ice. Tea", "u-ictea": "Ictea", "u-nar-portakal-suyu": "Nar portakal suyu", "u-findikli-meyvesuyu": "Fındıklı meyvesuyu", "u-milkshake-cilek": "Milkshake çilek", "u-milkshake-cikolata": "Milkshake çikolata", "u-milkshake-karamel": "Milkshake karamel", "u-tatlilar-acik-bufe": "Açık büfe (tatlı)", "u-browni": "Browni", "u-cikolata-cup": "Çikolata cup", "u-cilekli-pasta": "Çilekli pasta", "u-ekler": "Ekler", "u-magnolya-cikolata": "Magnolya çikolata", "u-magnolya-cilek": "Magnolya çilek", "u-magnolya-muz": "Magnolya muz", "u-sutlac": "Sütlaç", "u-waffel": "Waffel", "u-ayvalik-tost": "Ayvalık tost", "u-karisik-tost": "Karışık tost", "u-kasarli-tost": "Kaşarlı tost"};
+const LIBRARY = ["akdeniz", "alfredo", "americano", "arrabbiata", "atistirma", "ayran", "berry", "bitki", "bonfile", "borek", "cappuccino", "cay", "cheddar", "cheesecake", "cilekli", "corba", "dondurma", "dortpeynir", "fincancay", "icelatte", "kahvalti", "karides", "karisik", "keci", "klasikb", "kofte", "latte", "levrek", "limonata", "lule", "mantarb", "mantarli", "margherita", "menemen", "milkshake", "mojito", "nargile", "omlet", "passion", "patates", "pesto", "portakal", "premium", "serpme", "sezar", "sicakcik", "sis", "smoothie", "soda", "su", "sucuk", "sufle", "tavukb", "tiramisu", "u-atom-oralet", "u-ayvalik-tost", "u-beyaz-ice-mocha", "u-beyaz-mocha", "u-browni", "u-churcil", "u-cikolata-cup", "u-cilek-oralet", "u-cilekli-pasta", "u-dibek-kahvesi", "u-ekler", "u-elma-oralet", "u-elmali-soda", "u-enerji-icecegi", "u-espreso", "u-fanta", "u-filtre-kahve", "u-findikli-enerji", "u-findikli-kola", "u-findikli-meyvesuyu", "u-ice-americano", "u-ice-filtre", "u-ice-karemel-maccihato", "u-ice-mocha", "u-ice-tea", "u-ictea", "u-karadut-oralet", "u-karisik-soda-karadutlu", "u-karisik-tost", "u-karpuz-cilek-soda", "u-kasarli-tost", "u-kivi-oralet", "u-kola", "u-kupa-oralet", "u-limon-soda", "u-magnolya-cikolata", "u-magnolya-cilek", "u-magnolya-muz", "u-mango-ananas-soda", "u-menengic-kahvesi", "u-milkshake-cikolata", "u-milkshake-cilek", "u-milkshake-karamel", "u-mocha", "u-muz-oralet", "u-nar-portakal-suyu", "u-nescaffe", "u-portakal-oralet", "u-salep", "u-seftali-oralet", "u-sicak-kahveler-karamel-latte", "u-soguk-kahveler-karamel-latte", "u-sutlac", "u-tatlilar-acik-bufe", "u-turk-kahvesi", "u-turk-kahvesi-dapil", "u-waffel"];
 const autoKey = (name, rules = PHOTO_RULES) => { const n = norm(name); for (const [re, k] of rules) if (re.test(n)) return k; return null; };
 /* Fotoğraf değeri: "lib:latte" (hazır), "https://..." (yüklenen), "" (fotoğrafsız) */
 const photoUrl = (v) => !v ? null : v.startsWith('lib:') ? `photos/${v.slice(4)}.jpg` : /^https:\/\//.test(v) ? v : null;
@@ -138,6 +199,7 @@ const photoUrl = (v) => !v ? null : v.startsWith('lib:') ? `photos/${v.slice(4)}
 const RN = Object.fromEntries(Object.entries(DEFAULTS.rename).map(([k, v]) => [norm(k), v]));
 const DS = Object.fromEntries(Object.entries(DEFAULTS.descriptions).map(([k, v]) => [norm(k), v]));
 const FEAT = new Set(DEFAULTS.featured.map(norm));
+const PH = Object.fromEntries(Object.entries(DEFAULTS.photos || {}).map(([k, v]) => [norm(k), v]));
 const AL = Object.fromEntries(Object.entries(DEFAULTS.allergens || {}).map(([k, v]) => [norm(k), v]));
 const ORD = DEFAULTS.categoryOrder.map(norm);
 const GENERAL_KEYS = ['announcement', 'address', 'mapsUrl', 'phone', 'hours', 'instagram', 'wifi', 'wifiPass', 'healthIntro', 'allergenNote', 'energyNote', 'alcoholNote'];
@@ -184,7 +246,8 @@ function apply(d) {
     const o = sp[p.id] || {};
     const name = o.name || RN[norm(p.name)] || p.name;
     const defDesc = p.description || DS[norm((craw[p.category_id] || '') + '/' + p.name)] || DS[norm(p.name)] || '';
-    const key = autoKey(name) || autoKey(p.name);
+    const fixed = PH[norm((craw[p.category_id] || '') + '/' + p.name)] || PH[norm(p.name)];
+    const key = fixed ? fixed.slice(4) : (autoKey(name) || autoKey(p.name));
     return {
       ...p, raw: p.name, name,
       description: (o.desc !== undefined ? o.desc : defDesc) || null,
@@ -211,5 +274,5 @@ function apply(d) {
   return { categories: cats, products, general };
 }
 
-return { SUPABASE_URL, SUPABASE_KEY, DEFAULTS, LIBRARY, ALLERGENS, allergenName, norm, apply, photoUrl, autoKey, GENERAL_KEYS };
+return { SUPABASE_URL, SUPABASE_KEY, DEFAULTS, LIBRARY, PHOTO_LABELS, ALLERGENS, allergenName, norm, apply, photoUrl, autoKey, GENERAL_KEYS };
 })();
