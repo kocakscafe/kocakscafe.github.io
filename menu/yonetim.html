@@ -112,7 +112,7 @@ main{padding:18px 0 120px}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <img src="logo.png" alt="Koçak's Plus" width="1100" height="325">
+  <img src="logo-s.webp" alt="Koçak's Plus" width="260" height="77">
   <h1>Menü yönetimi</h1>
   <span class="who" id="who"></span>
   <a class="lnk" href="./" target="_blank" rel="noopener">Menüyü aç ↗</a>
@@ -283,7 +283,7 @@ function clean(s) { // boş kayıtları temizle
 }
 
 /* ---------- görünüm ---------- */
-const thumb = (url, label) => url ? `<img src="${esc(url)}" alt="" loading="lazy">${label ? `<span>${label}</span>` : ''}` : `<img class="lg" src="logo.png" alt="">${label ? `<span>${label}</span>` : ''}`;
+const thumb = (url, label) => url ? `<img src="${esc(String(url).replace(/^photos\/([\w-]+)\.jpg$/, 'photos/s/$1.webp'))}" alt="" loading="lazy" decoding="async">${label ? `<span>${label}</span>` : ''}` : `<img class="lg" src="logo-s.webp" alt="">${label ? `<span>${label}</span>` : ''}`;
 let tab = 'urunler';
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
   tab = b.dataset.t;
@@ -456,7 +456,7 @@ function openPicker(kind, id) {
       <button type="button" class="btn" data-pick="none">Fotoğrafsız</button>
     </div>
     <p class="note">Ya da hazır fotoğraflardan seçin:</p>
-    <div class="lib">${KS.LIBRARY.map((k) => `<button type="button" data-pick="lib:${k}" aria-pressed="${o.photo === 'lib:' + k}"><img src="photos/${k}.jpg" alt="" loading="lazy"><span>${esc(LABELS[k] || k)}</span></button>`).join('')}</div>`;
+    <div class="lib">${KS.LIBRARY.map((k) => `<button type="button" data-pick="lib:${k}" aria-pressed="${o.photo === 'lib:' + k}"><img src="photos/s/${k}.webp" alt="" loading="lazy" decoding="async"><span>${esc(LABELS[k] || k)}</span></button>`).join('')}</div>`;
   $('#ov').classList.add('on');
 }
 const closePicker = () => { $('#ov').classList.remove('on'); pick = null; };
@@ -477,9 +477,10 @@ $('#file').addEventListener('change', async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !pick) return;
   const cur = pick; toast('Fotoğraf yükleniyor…');
   try {
-    const blob = await shrink(f, 1200);
-    const path = `${cur.kind === 'p' ? 'urun' : 'kategori'}/${String(cur.id).replace(/[^\w-]/g, '')}-${Date.now()}.jpg`;
-    await api(`/storage/v1/object/menu/${path}`, { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' } });
+    const blob = await shrink(f, 1000);
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${cur.kind === 'p' ? 'urun' : 'kategori'}/${String(cur.id).replace(/[^\w-]/g, '')}-${Date.now()}.${ext}`;
+    await api(`/storage/v1/object/menu/${path}`, { method: 'POST', body: blob, headers: { 'Content-Type': blob.type, 'Cache-Control': 'max-age=31536000' } });
     pick = cur; setPhoto(`${URL_}/storage/v1/object/public/menu/${path}`);
     toast('Fotoğraf yüklendi. Kaydetmeyi unutmayın.');
   } catch (err) {
@@ -493,7 +494,8 @@ function shrink(file, max) {
       const s = Math.min(1, max / Math.max(im.width, im.height));
       const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-      c.toBlob((b) => b ? res(b) : rej(new Error('Görsel işlenemedi')), 'image/jpeg', 0.82);
+      // küçük dosya için WebP; desteklemeyen tarayıcıda JPEG
+      c.toBlob((b) => b && b.type === 'image/webp' ? res(b) : c.toBlob((j) => j ? res(j) : rej(new Error('Görsel işlenemedi')), 'image/jpeg', 0.8), 'image/webp', 0.8);
     };
     im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Görsel okunamadı')); };
     im.src = u;

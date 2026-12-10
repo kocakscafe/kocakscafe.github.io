@@ -9,9 +9,13 @@
 <meta name="theme-color" content="#14110d">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://wxwjdnzjbaqmqwxkatzn.supabase.co" crossorigin>
+<link rel="preload" as="image" href="logo-680.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: sıcak, şık bir kafe; menü kartı kadar net.
    IDEA: logodaki siyah zemin üstünde altın yaldız; masaya gelen menü kartı.
@@ -205,7 +209,7 @@ footer p{margin:0;max-width:640px;opacity:.85}
 @keyframes spGlow{50%{transform:scale(1.12);opacity:.7}}
 .sp-lw{position:relative;width:min(76vw,320px);animation:spLogo 1.4s cubic-bezier(.16,1,.3,1) .15s both}
 .sp-logo{width:100%;height:auto;filter:drop-shadow(0 14px 30px rgba(0,0,0,.55))}
-.sp-shine{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(logo.png) center/100% 100% no-repeat;mask:url(logo.png) center/100% 100% no-repeat;
+.sp-shine{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(logo-680.webp) center/100% 100% no-repeat;mask:url(logo-680.webp) center/100% 100% no-repeat;
  background:linear-gradient(105deg,transparent 38%,rgba(255,246,214,.95) 50%,transparent 62%) no-repeat;background-size:260% 100%;background-position:150% 0;
  animation:spShine 5.5s ease-in-out 1.2s infinite}
 @keyframes spShine{0%{background-position:150% 0}28%,100%{background-position:-60% 0}}
@@ -267,7 +271,7 @@ footer p{margin:0;max-width:640px;opacity:.85}
 @media (prefers-reduced-motion:reduce){.splash *{opacity:1!important;filter:none!important}.sp-hi span{transform:none!important}.sp-bgs i:first-child{opacity:1!important}.sp-bgs i:not(:first-child){display:none}}
 </style>
 <div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Hoş geldiniz" hidden>
-  <div class="sp-bgs" aria-hidden="true"><i style="background-image:url(photos/latte.jpg)"></i><i style="background-image:url(photos/cheesecake.jpg)"></i><i style="background-image:url(photos/cappuccino.jpg)"></i></div>
+  <div class="sp-bgs" aria-hidden="true"><i style="background-image:url(photos/m/latte.webp)"></i><i style="background-image:url(photos/m/cheesecake.webp)"></i><i style="background-image:url(photos/m/cappuccino.webp)"></i></div>
   <canvas class="sp-fx" id="spFx" aria-hidden="true"></canvas>
   <div class="sp">
     <div class="sp-top">
@@ -275,7 +279,7 @@ footer p{margin:0;max-width:640px;opacity:.85}
       <span class="sp-chip tb" id="spTable" hidden></span>
     </div>
     <div class="sp-mid">
-      <div class="sp-halo"><div class="sp-lw"><img class="sp-logo" src="logo.png" alt="Koçak's Plus" width="1100" height="325"><span class="sp-shine" aria-hidden="true"></span></div></div>
+      <div class="sp-halo"><div class="sp-lw"><img class="sp-logo" src="logo-680.webp" alt="Koçak's Plus" width="680" height="201" fetchpriority="high"><span class="sp-shine" aria-hidden="true"></span></div></div>
       <div class="sp-rule" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></div>
       <h2 class="sp-hi" id="spHi">Hoş geldiniz</h2>
       <p class="sp-txt">Tüm ürünlerimiz lezzet ve memnuniyet garantilidir</p>
@@ -292,7 +296,7 @@ footer p{margin:0;max-width:640px;opacity:.85}
 
 <header class="top" id="ust">
   <div class="wrap">
-    <a class="brand" href="#ust" aria-label="Koçak's Plus, başa dön"><img src="logo.png" alt="Koçak's Plus" width="1100" height="325"></a>
+    <a class="brand" href="#ust" aria-label="Koçak's Plus, başa dön"><img src="logo-s.webp" alt="Koçak's Plus" width="260" height="77"></a>
     <button class="tpill" id="tablePill" type="button" hidden></button>
     <button class="ib" id="sBtn" type="button" aria-label="Menüde ara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
   </div>
@@ -308,7 +312,7 @@ footer p{margin:0;max-width:640px;opacity:.85}
       <div class="btns"><a class="btn g" href="#menu">Menüyü görüntüle</a><button class="btn o" type="button" id="heroCall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Garson çağır</button></div>
     </div>
     <div class="collage" aria-hidden="true">
-      <div><img src="photos/latte.jpg" alt=""></div><div><img src="photos/cheesecake.jpg" alt=""></div><div><img src="photos/limonata.jpg" alt=""></div>
+      <div><img src="photos/m/latte.webp" alt="" decoding="async" fetchpriority="low"></div><div><img src="photos/s/cheesecake.webp" alt="" decoding="async" fetchpriority="low"></div><div><img src="photos/s/limonata.webp" alt="" decoding="async" fetchpriority="low"></div>
     </div>
   </div>
 </section>
@@ -359,7 +363,7 @@ footer p{margin:0;max-width:640px;opacity:.85}
 
 <footer>
   <div class="wrap">
-    <img src="logo.png" alt="Koçak's Plus" width="1100" height="325">
+    <img src="logo-s.webp" alt="Koçak's Plus" width="260" height="77">
     <p>Fiyatlarımıza KDV dahildir. Görseller temsilidir. Afiyet olsun!</p>
   </div>
 </footer>
@@ -458,7 +462,14 @@ async function rpc(fn, args = {}) {
 }
 
 /* ---------- Fotoğraf eşleştirme: ürün adına göre hazır fotoğraf (yoksa logolu kart) ---------- */
-const img = (src, alt) => src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.outerHTML='<div class=ph0><img src=logo.png alt=&quot;&quot;></div>'">` : `<div class="ph0"><img src="logo.png" alt=""></div>`;
+const PH = '<div class="ph0"><img src="logo-s.webp" alt=""></div>';
+const SIZES = { list: '(max-width:599px) 88px, 104px', feat: '290px', cat: '(min-width:900px) 300px, 50vw', modal: 'min(100vw,620px)', al: '56px' };
+const img = (src, alt, sz = 'list') => {
+  if (!src) return PH;
+  const m = /^photos\/([\w-]+)\.jpg$/.exec(src);
+  const a = m ? `src="photos/m/${m[1]}.webp" srcset="photos/s/${m[1]}.webp 320w, photos/m/${m[1]}.webp 720w" sizes="${SIZES[sz]}"` : `src="${esc(src)}"`;
+  return `<img ${a} alt="${esc(alt)}" loading="${sz === 'modal' ? 'eager' : 'lazy'}" decoding="async" onerror="this.outerHTML='<div class=ph0><img src=logo-s.webp alt=&quot;&quot;></div>'">`;
+};
 
 /* ---------- durum ---------- */
 let menu = null, prev = new Map(), query = '';
@@ -466,21 +477,25 @@ const changed = new Map();
 let tables = null, table = null;
 
 /* ---------- menü ---------- */
+/* son menü telefonda saklanır: tekrar açılışta anında görünür, ardından canlı veriyle güncellenir */
+const MENU_CACHE = 'kocaks-menu-v1';
+function useMenu(d, fresh) {
+  if (menu && fresh) {
+    for (const p of d.products) { const o = prev.get(p.id); if (o != null && o !== p.price_kurus) changed.set(p.id, { old: o, until: Date.now() + 60000 }); }
+  }
+  prev = new Map(d.products.map((p) => [p.id, p.price_kurus]));
+  const sig = JSON.stringify(d.categories) + JSON.stringify(d.products) + JSON.stringify(d.site || {});
+  if (!menu || sig !== menu.sig) {
+    const m = KS.apply(d);
+    menu = { ...m, products: m.products.filter((p) => !p.hidden), sig };
+    renderInfo(m.general); renderAll();
+    if (fresh) store.set(MENU_CACHE, { categories: d.categories, products: d.products, site: d.site });
+  }
+}
 async function loadMenu() {
   try {
     const d = await rpc('public_menu');
-    setLive(true);
-    if (menu) {
-      let n = 0;
-      for (const p of d.products) { const o = prev.get(p.id); if (o != null && o !== p.price_kurus) { changed.set(p.id, { old: o, until: Date.now() + 60000 }); n++; } }
-    }
-    prev = new Map(d.products.map((p) => [p.id, p.price_kurus]));
-    const sig = JSON.stringify(d.categories) + JSON.stringify(d.products) + JSON.stringify(d.site || {});
-    if (!menu || sig !== menu.sig) {
-      const m = KS.apply(d);
-      menu = { ...m, products: m.products.filter((p) => !p.hidden), sig };
-      renderInfo(m.general); renderAll();
-    }
+    setLive(true); useMenu(d, true);
   } catch (e) {
     setLive(false);
     if (!menu) {
@@ -506,10 +521,10 @@ function renderAll() {
   feat = feat.slice(0, 8);
   $('#oneriler').hidden = feat.length < 2;
   $('#rail').innerHTML = feat.map((p) => `<button type="button" class="fcard" data-id="${esc(p.id)}">
-    <div class="im">${img(p.photo, p.name)}<span class="badge">Öne çıkan</span></div>
+    <div class="im">${img(p.photo, p.name, 'feat')}<span class="badge">Öne çıkan</span></div>
     <div class="b"><span class="c">${esc(byId[p.category_id]?.name || '')}</span><h3>${esc(p.name)}</h3><span class="pr">${price(p)}</span></div></button>`).join('');
   $('#cats').innerHTML = list.map((c) => {
-    return `<a class="cat" href="#k-${esc(c.id)}"><div class="im">${img(c.photo, c.name)}</div><span>${esc(c.name)}<em>${c.items.length} ürün</em></span></a>`;
+    return `<a class="cat" href="#k-${esc(c.id)}"><div class="im">${img(c.photo, c.name, 'cat')}</div><span>${esc(c.name)}<em>${c.items.length} ürün</em></span></a>`;
   }).join('');
   $('#chips').innerHTML = `<a class="chip" href="#menu" data-k="menu">Tümü</a>` + (feat.length >= 2 ? `<a class="chip" href="#oneriler" data-k="oneriler">Öne çıkanlar</a>` : '') +
     list.map((c) => `<a class="chip" href="#k-${esc(c.id)}" data-k="k-${esc(c.id)}">${esc(c.name)}</a>`).join('') +
@@ -533,7 +548,7 @@ function renderList() {
     return `<section class="sec" id="k-${esc(c.id)}"><h2>${esc(c.name)}</h2><div class="list">${items.map((p) => {
       const ch = changed.get(p.id), out = p.is_available === false;
       return `<button type="button" class="pc${out ? ' so' : ''}" data-id="${esc(p.id)}">
-        <div class="im">${img(p.photo, p.name)}</div>
+        <div class="im">${img(p.photo, p.name, 'list')}</div>
         <div><div class="t"><h3>${hl(p.name, q)}</h3><span class="pr">${price(p)}</span></div>
         ${p.description ? `<p>${hl(p.description, q)}</p>` : ''}
         <div class="tags">${out ? '<span class="tag out">Tükendi</span>' : ''}${p.kcal ? `<span class="kc">${p.kcal} kcal</span>` : ''}</div>${algH(p)}</div></button>`;
@@ -552,7 +567,7 @@ function openProduct(id) {
   const c = menu.categories.find((x) => x.id === p.category_id);
   const out = p.is_available === false;
   mode = 'product';
-  $('#md').innerHTML = `<button type="button" class="cl" aria-label="Kapat">×</button><div class="im">${img(p.photo, p.name)}</div>
+  $('#md').innerHTML = `<button type="button" class="cl" aria-label="Kapat">×</button><div class="im">${img(p.photo, p.name, 'modal')}</div>
     <div class="b"><span class="c">${esc(c ? c.name : '')}</span><h3>${esc(p.name)}</h3>
     ${p.description ? `<p>${esc(p.description)}</p>` : ''}
     <div class="tags">${out ? '<span class="tag out">Şu an tükendi</span>' : ''}</div>
@@ -597,7 +612,7 @@ function openAllergen(k) {
   $('#md').innerHTML = `<button type="button" class="cl" aria-label="Kapat" style="background:var(--bg2);color:var(--ink)">×</button>
     <div class="b"><span class="c">Alerjen</span><h3>${esc(KS.allergenName(k))} içeren ürünler</h3>
     ${list.length ? `<p>${list.length} ürün bu alerjeni içeriyor. Ürüne dokunarak detayını görün.</p>` : '<p>Menümüzde bu alerjeni içeren olarak işaretlenmiş ürün yok.</p>'}
-    ${list.map((p) => `<button type="button" class="al-row" data-id="${esc(p.id)}"><div class="im">${img(p.photo, p.name)}</div><div><b>${esc(p.name)}</b><br><small style="color:var(--mut)">${esc(catName(p.category_id))}</small></div><span class="pr">${price(p)}</span></button>`).join('')}
+    ${list.map((p) => `<button type="button" class="al-row" data-id="${esc(p.id)}"><div class="im">${img(p.photo, p.name, 'al')}</div><div><b>${esc(p.name)}</b><br><small style="color:var(--mut)">${esc(catName(p.category_id))}</small></div><span class="pr">${price(p)}</span></button>`).join('')}
     ${unknown ? `<p class="err" style="background:var(--bg2);color:var(--mut);margin-top:14px">${unknown} ürünün alerjen bilgisi henüz girilmedi; bu ürünler için lütfen personelimize danışın.</p>` : ''}</div>`;
   $('#md .cl').addEventListener('click', closeOv);
   openOv();
@@ -706,6 +721,8 @@ splash.addEventListener('wheel', (e) => { if (e.deltaY > 30) closeSplash(); }, {
 function startFx() {
   const c = $('#spFx'), x = c.getContext('2d'); let W, H, raf, on = true;
   const dpr = Math.min(devicePixelRatio || 1, 2);
+  const spr = document.createElement('canvas'); spr.width = spr.height = 64;
+  { const g = spr.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,230,160,1)'); r.addColorStop(1, 'rgba(226,184,98,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
   const size = () => { W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr; };
   size(); addEventListener('resize', size);
   const P = Array.from({ length: Math.min(46, Math.round(innerWidth / 9)) }, () => mk(true));
@@ -715,9 +732,7 @@ function startFx() {
     for (const p of P) {
       p.y -= p.v; p.s += .012; const px = p.x + Math.sin(p.s) * 12 * dpr;
       const fade = Math.min(1, p.y / (H * .35)); const al = p.a * fade * (.75 + .25 * Math.sin(t / 400 + p.s * 3));
-      const g = x.createRadialGradient(px, p.y, 0, px, p.y, p.r * 4);
-      g.addColorStop(0, `rgba(255,230,160,${al})`); g.addColorStop(1, 'rgba(226,184,98,0)');
-      x.fillStyle = g; x.beginPath(); x.arc(px, p.y, p.r * 4, 0, 6.29); x.fill();
+      x.globalAlpha = Math.max(0, al); x.drawImage(spr, px - p.r * 4, p.y - p.r * 4, p.r * 8, p.r * 8);
       if (p.y < -10) Object.assign(p, mk(false));
     }
     if (on) raf = requestAnimationFrame(loop);
@@ -831,7 +846,9 @@ function toast(m) { const t = $('#tst'); t.textContent = m; t.classList.add('on'
 
 /* başlat */
 resolveTable();
+{ const c = store.get(MENU_CACHE); if (c && Array.isArray(c.products)) try { useMenu(c, false); } catch {} }
 loadMenu();
+if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 if (call) { fabUpd(); if (call.status !== 'ack') startPoll(); else pollCall(); }
 }
 </script>
