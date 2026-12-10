@@ -137,7 +137,7 @@ main{padding:18px 0 120px}
         <input id="q" type="search" placeholder="Ürün ara…" aria-label="Ürün ara">
         <select id="fc" aria-label="Kategori"></select>
       </div>
-      <p class="note">Fiyat, stok ve yeni ürün <b>Yönetici</b> sekmesinden girilir; burada menüde nasıl görüneceğini düzenlersiniz. Fotoğrafa dokunarak değiştirin.</p>
+      <p class="note">Fiyat, stok ve yeni ürün soldaki <b>Menü</b> bölümünden girilir; burada menüde nasıl görüneceğini düzenlersiniz. Fotoğrafa dokunarak değiştirin.</p>
       <div id="plist"></div>
     </section>
     <section id="kategoriler" hidden>
@@ -235,8 +235,8 @@ async function start() {
   if (!a) {
     const any = sessions().length;
     return gate('Yönetici girişi gerekli', any
-      ? 'Bu ekranı yalnızca yöneticiler kullanabilir. Yönetici hesabıyla, panelin Yönetici sekmesinden giriş yapın.'
-      : 'Panelin Yönetici sekmesinden giriş yapın, sonra "Tekrar dene"ye basın.', true);
+      ? 'Bu ekranı yalnızca yöneticiler kullanabilir. Yönetim panelinden yönetici hesabıyla giriş yapın.'
+      : 'Yönetim panelinden yönetici hesabıyla giriş yapın, sonra "Tekrar dene"ye basın.', true);
   }
   authKey = a.key; $('#who').textContent = a.name ? 'Yönetici: ' + a.name : '';
   try {
@@ -273,7 +273,7 @@ $('#save').addEventListener('click', async () => {
     await api('/rest/v1/rpc/save_menu_site', { method: 'POST', body: JSON.stringify({ p_settings: S }) });
     saved = JSON.stringify(S); hist = []; status('Kaydedildi ✓ Menüde birkaç saniye içinde görünür', 'ok');
   } catch (e) {
-    status(e.auth ? 'Oturum süresi doldu: Yönetici sekmesini açıp tekrar kaydedin' : e.status === 403 || e.code === '42501' ? 'Yetki yok: yalnızca yöneticiler kaydedebilir' : 'Kaydedilemedi: ' + e.message, 'err');
+    status(e.auth ? 'Oturum süresi doldu: sayfayı yenileyip tekrar kaydedin' : e.status === 403 || e.code === '42501' ? 'Yetki yok: yalnızca yöneticiler kaydedebilir' : 'Kaydedilemedi: ' + e.message, 'err');
     b.disabled = false;
   }
 });
