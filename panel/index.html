@@ -89,6 +89,8 @@
         { id: 'garson', label: '🧑‍🍳 Garson', src: '/garson/', preload: false },
         { id: 'bar', label: '🍹 Bar', src: '/bar-mutfak/?ekran=Bar%20ekran%C4%B1', preload: true },
         { id: 'mutfak', label: '🍳 Mutfak', src: '/bar-mutfak/?oturum=mutfak&ekran=Mutfak%20ekran%C4%B1', preload: true },
+        // Müşteri menüsünün yönetimi: sekme YALNIZCA yönetici girişi varken görünür
+        { id: 'menu', label: '📖 Menü', src: '/menu/yonetim.html', preload: false, admin: true },
       ];
       const KEY = 'cafe-panel-tab';
 
@@ -139,8 +141,12 @@
         return f;
       }
 
+      let isAdmin = false;
       function show(id) {
-        const p = PANELS.find((x) => x.id === id) || PANELS[0];
+        let p = PANELS.find((x) => x.id === id) || PANELS[0];
+        if (p.admin && !isAdmin) p = PANELS.find((x) => x.id === 'kasa');
+        // Menü yönetimi açıkken Yönetici paneli arka planda açık kalsın (oturum tazelenir)
+        if (p.id === 'menu') frameFor(PANELS.find((x) => x.id === 'yonetici'));
         const f = frameFor(p);
         for (const [pid, fr] of loaded) fr.classList.toggle('active', pid === p.id);
         for (const b of nav.children) b.setAttribute('aria-selected', String(b.dataset.id === p.id));
@@ -156,14 +162,41 @@
         b.dataset.id = p.id;
         b.innerHTML = `${p.label}<span class="dot" aria-hidden="true"></span>`;
         b.addEventListener('click', () => show(p.id));
+        if (p.admin) b.hidden = true;
         nav.appendChild(b);
       }
 
       // Kasa, bar ve mutfak baştan yüklensin (arka planda çalışsınlar)
       for (const p of PANELS) if (p.preload) frameFor(p);
+      // Yönetici girişi var mı? (Menü sekmesi yalnızca yöneticilere görünür; asıl yetki kontrolü veritabanında)
+      async function checkAdmin() {
+        let ok = false;
+        try {
+          const subs = new Set();
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i); if (!k || !/auth/.test(k)) continue;
+            let v; try { v = JSON.parse(localStorage.getItem(k)); } catch { continue; }
+            if (!v || !v.access_token || (v.expires_at || 0) * 1000 < Date.now() + 10000) continue;
+            let id; try { id = JSON.parse(atob(v.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch { continue; }
+            if (subs.has(id)) continue; subs.add(id);
+            const r = await fetch('https://wxwjdnzjbaqmqwxkatzn.supabase.co/rest/v1/staff_profiles?select=role,is_active&user_id=eq.' + encodeURIComponent(id), {
+              headers: { apikey: 'sb_publishable_rdLksU6ulOTA3G2M2Frgeg_vpKCpouO', Authorization: 'Bearer ' + v.access_token } });
+            if (!r.ok) continue;
+            const row = (await r.json())[0];
+            if (row && row.is_active && String(row.role) === 'admin') { ok = true; break; }
+          }
+        } catch {}
+        isAdmin = ok;
+        for (const b of nav.children) { const p = PANELS.find((x) => x.id === b.dataset.id); if (p && p.admin) b.hidden = !ok; }
+        if (!ok && loaded.get('menu')?.classList.contains('active')) show('kasa');
+        return ok;
+      }
       let start = 'kasa';
       try { start = localStorage.getItem(KEY) || start; } catch {}
       show(start);
+      checkAdmin().then((ok) => { if (ok && start === 'menu') show('menu'); });
+      setInterval(checkAdmin, 30000);
+      window.addEventListener('storage', () => setTimeout(checkAdmin, 500));
 
       // Klavye: Ctrl+1 … Ctrl+5 ile paneller arası geçiş
       window.addEventListener('keydown', (e) => {
@@ -192,5 +225,6 @@
         for (const b of nav.children) b.classList.toggle('live', loaded.has(b.dataset.id));
       }, 2000);
     </script>
+      <script src="/cagri/notifier.js" defer></script>
   </body>
 </html>
