@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Menü yönetimi · Koçak's Plus</title>
+<meta name="claude:search" content="Koçak's Plus menü yönetim ekranı. Yöneticiler ürün içeriklerini, fotoğraflarını, öne çıkanları, kategori sırasını ve iletişim bilgilerini düzenleyip kaydeder. Siyah başlıklı, altın vurgulu sade bir yönetim paneli.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, işe odaklı bir yönetim ekranı.
+   IDEA: kafenin menü kartını masada düzenlemek; her satır bir ürün.
+   PICTURE: fotoğraflı ürün satırları, tıklayınca fotoğraf seçici.
+   COLOUR and TYPE: menüyle aynı: siyah başlık, altın vurgu, beyaz zemin; Marcellus + Manrope.
+   LAYOUT: yapışkan başlık + sekmeler (Ürünler, Kategoriler, Genel), altta kaydet çubuğu. */
+:root{color-scheme:light;--main:#17130e;--acc:#d2a447;--accL:#f3dc8a;--gold:linear-gradient(100deg,#a87b2c,#e3bb62 30%,#f8e3a0 50%,#d2a447 70%,#b08433);
+ --bg:#faf8f4;--bg2:#f2ece0;--card:#fff;--ink:#17130e;--mut:#6b6254;--line:#e7dfcf;--gold-ink:#8a6420;--ok:#1d8a57;--bad:#a2401c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.top{position:sticky;top:0;z-index:20;background:var(--main);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.top img{height:30px;width:auto}
+.top h1{font-size:20px;color:var(--accL);flex:1;white-space:nowrap}
+.who{font-size:13px;color:#cbbfa8;white-space:nowrap}
+.lnk{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(243,220,138,.4);color:var(--accL);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.tabs{position:sticky;top:60px;z-index:19;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;padding-top:10px;padding-bottom:10px;overflow-x:auto}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:0 16px;font-weight:700;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--main);border-color:var(--main);color:var(--accL)}
+main{padding:18px 0 120px}
+.gate{max-width:460px;margin:12vh auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 24px}
+.gate h2{font-size:26px;margin-bottom:8px}
+.gate p{color:var(--mut);margin:0 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:800}
+.btn.g{background:var(--main);border-color:var(--main);color:var(--accL)}
+.btn[disabled]{opacity:.45;cursor:default}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
+.tools input{flex:1 1 240px}
+.note{color:var(--mut);font-size:13px;margin:0 0 14px}
+.cat-h{font-family:Marcellus,serif;font-size:24px;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.cat-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--acc),var(--line) 40%)}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+.row.off{opacity:.55}
+.ph{width:76px;height:76px;border-radius:12px;overflow:hidden;border:0;padding:0;background:var(--main);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .lg{width:70%;height:auto;margin:auto;object-fit:contain;position:absolute;inset:0}
+.ph span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;padding:2px 0;text-align:center}
+.f label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.f input,.f textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 10px;font-size:15px}
+.f textarea{resize:vertical;min-height:62px}
+.meta{font-size:12px;color:var(--mut);margin-top:5px}
+.meta b{color:var(--gold-ink)}
+.tg{display:flex;flex-direction:column;gap:6px}
+.sw{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;white-space:nowrap}
+.sw[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--accL)}
+.sw.hid[aria-pressed=true]{background:#fbe8e2;border-color:#f1c5b4;color:var(--bad)}
+.crow{display:grid;grid-template-columns:auto 76px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+.mv{display:flex;flex-direction:column;gap:4px}
+.mv button{width:40px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:800}
+.mv button[disabled]{opacity:.3}
+.hrow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:8px}
+.hrow .hd2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.hrow .hd2 b{flex:1;font-size:16px}
+.hrow .st2{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px}
+.st2.y{background:#e3f4ec;color:var(--ok)}.st2.s{background:#fff4e0;color:#7a4d06}.st2.n{background:var(--bg2);color:var(--mut)}
+.kcal{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
+.kcal input{width:84px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;font-size:15px}
+.chs{display:flex;flex-wrap:wrap;gap:6px}
+.ch{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700}
+.ch[aria-pressed=true]{background:#fff4e0;border-color:#e3c27a;color:#7a4d06}
+.ch.none[aria-pressed=true]{background:#e3f4ec;border-color:#9fd6b8;color:var(--ok)}
+.ch.clr{border-style:dashed;color:var(--mut)}
+.gen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.gen .full{grid-column:1/-1}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);border-top:1px solid var(--line);backdrop-filter:blur(6px)}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:68px;padding-bottom:env(safe-area-inset-bottom)}
+.bar .st{flex:1;font-weight:700;color:var(--mut)}
+.bar .st.dirty{color:var(--gold-ink)}.bar .st.ok{color:var(--ok)}.bar .st.err{color:var(--bad)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(15,10,5,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex}
+.md{background:var(--card);border-radius:22px;width:min(760px,100%);max-height:90vh;overflow:auto;padding:20px}
+.md-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.md-h h3{flex:1;font-size:24px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg2);font-size:22px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.lib button{border:2px solid transparent;border-radius:12px;padding:0;background:var(--bg2);overflow:hidden;text-align:left}
+.lib button[aria-pressed=true]{border-color:var(--acc)}
+.lib img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.lib span{display:block;font-size:12px;font-weight:700;padding:4px 6px}
+.tst{position:fixed;left:50%;top:72px;transform:translate(-50%,-10px);opacity:0;z-index:60;background:var(--main);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;transition:.3s;pointer-events:none}
+.tst.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){
+ .row{grid-template-columns:64px minmax(0,1fr)}.ph{width:64px;height:64px}
+ .row .f2{grid-column:1/-1}.row .tg{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+ .top h1{font-size:17px}.who{display:none}
+}
+@media(max-width:480px){.top h1{display:none}.top .wrap{justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="logo.png" alt="Koçak's Plus" width="1100" height="325">
+  <h1>Menü yönetimi</h1>
+  <span class="who" id="who"></span>
+  <a class="lnk" href="./" target="_blank" rel="noopener">Menüyü aç ↗</a>
+</div></header>
+
+<div class="gate" id="gate">
+  <h2 id="gT">Kontrol ediliyor…</h2>
+  <p id="gP">Yönetici oturumunuz aranıyor.</p>
+  <button class="btn g" type="button" id="gR" hidden>Tekrar dene</button>
+</div>
+
+<div id="app" hidden>
+  <nav class="tabs"><div class="wrap" role="tablist">
+    <button class="tab" role="tab" data-t="urunler" aria-selected="true">Ürünler</button>
+    <button class="tab" role="tab" data-t="kategoriler" aria-selected="false">Kategoriler</button>
+    <button class="tab" role="tab" data-t="saglik" aria-selected="false">Sağlık & alerjen</button>
+    <button class="tab" role="tab" data-t="genel" aria-selected="false">Genel bilgiler</button>
+  </div></nav>
+  <main class="wrap">
+    <section id="urunler">
+      <div class="tools">
+        <input id="q" type="search" placeholder="Ürün ara…" aria-label="Ürün ara">
+        <select id="fc" aria-label="Kategori"></select>
+      </div>
+      <p class="note">Fiyat, stok ve yeni ürün <b>Yönetici</b> sekmesinden girilir; burada menüde nasıl görüneceğini düzenlersiniz. Fotoğrafa dokunarak değiştirin.</p>
+      <div id="plist"></div>
+    </section>
+    <section id="kategoriler" hidden>
+      <p class="note">Okları kullanarak kategorilerin menüdeki sırasını değiştirin. Ad boş kalırsa paneldeki ad kullanılır.</p>
+      <div id="clist"></div>
+    </section>
+    <section id="saglik" hidden>
+      <div class="gen" id="htexts"></div>
+      <h2 class="cat-h">Ürün alerjenleri ve kalori</h2>
+      <p class="note">İçerdiği alerjenlere dokunun. Hiç alerjen içermiyorsa <b>Alerjen içermez</b>'e basın. Bilgi girilmeyen ürünlerde menüde "personelimize danışın" yazar. Kalori 1 porsiyon içindir, boş bırakılabilir.</p>
+      <div class="tools"><input id="hq" type="search" placeholder="Ürün ara…" aria-label="Ürün ara"><button type="button" class="btn" id="okAll">Tüm önerileri onayla</button></div>
+      <div id="hlist"></div>
+    </section>
+    <section id="genel" hidden>
+      <p class="note">Doldurulan bilgiler menünün "Bize ulaşın" bölümünde ve karşılama ekranında görünür; boş bırakılanlar gizlenir.</p>
+      <div class="gen" id="gen"></div>
+    </section>
+  </main>
+  <div class="bar"><div class="wrap">
+    <span class="st" id="st">Değişiklik yok</span>
+    <button class="btn" type="button" id="undo" disabled>Geri al</button>
+    <button class="btn g" type="button" id="save" disabled>Kaydet</button>
+  </div></div>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mdT"><div class="md" id="md"></div></div>
+<div class="tst" id="tst" role="status"></div>
+<input type="file" id="file" accept="image/*" hidden>
+
+<script src="site.js"></script>
+<script>
+{
+'use strict';
+const URL_ = KS.SUPABASE_URL, KEY = KS.SUPABASE_KEY, norm = KS.norm;
+const LABELS = {"kahvalti":"Kahvaltı tabağı","serpme":"Serpme kahvaltı","menemen":"Menemen","sucuk":"Sucuklu yumurta","omlet":"Omlet","corba":"Mercimek çorbası","borek":"Börek / açma","patates":"Patates kızartması","atistirma":"Atıştırma tabağı","keci":"Salata","sezar":"Sezar salata","akdeniz":"Akdeniz salatası","kofte":"Izgara köfte","bonfile":"Bonfile","sis":"Tavuk şiş","levrek":"Izgara levrek","mantarli":"Mantarlı tavuk","alfredo":"Fettuccine alfredo","arrabbiata":"Penne arrabbiata","karides":"Karidesli linguine","pesto":"Makarna","margherita":"Margherita pizza","karisik":"Karışık pizza","dortpeynir":"Dört peynirli pizza","klasikb":"Klasik burger","cheddar":"Cheddar burger","mantarb":"Mantarlı burger","tavukb":"Tavuk burger","cheesecake":"Cheesecake","sufle":"Sufle / brownie","tiramisu":"Tiramisu","dondurma":"Dondurma","cay":"Çay","fincancay":"Fincan çay","americano":"Kahve (kupa)","latte":"Latte","cappuccino":"Cappuccino","sicakcik":"Sıcak çikolata","bitki":"Bitki çayı","limonata":"Limonata","cilekli":"Çilekli limonata","portakal":"Portakal suyu","icelatte":"Ice latte","ayran":"Ayran","su":"Su","soda":"Maden suyu","mojito":"Mojito","passion":"Passion fruit","berry":"Orman meyveli","milkshake":"Milkshake","smoothie":"Smoothie / frozen","nargile":"Nargile","premium":"Premium nargile","lule":"Meyveli lüle"};
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
+let tt = 0;
+const toast = (m) => { const t = $('#tst'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); };
+
+/* ---------- Yönetici oturumu: Yönetici sekmesindeki girişi kullanır (ayrı şifre yok) ---------- */
+let authKey = null;
+function sessions() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i); if (!k || !/auth/.test(k)) continue;
+      let v; try { v = JSON.parse(localStorage.getItem(k)); } catch { continue; }
+      if (v && v.access_token && (v.expires_at || 0) * 1000 > Date.now() + 10000) out.push({ k, t: v.access_token, exp: v.expires_at });
+    }
+  } catch {}
+  return out.sort((a, b) => b.exp - a.exp);
+}
+function token() {
+  try { const v = JSON.parse(localStorage.getItem(authKey)); if (v && v.access_token && v.expires_at * 1000 > Date.now() + 5000) return v.access_token; } catch {}
+  return null;
+}
+const sub = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub; } catch { return null; } };
+async function api(path, opt = {}, tok = token()) {
+  if (!tok) { const e = new Error('Oturum süresi doldu'); e.auth = true; throw e; }
+  const r = await fetch(URL_ + path, { ...opt, cache: 'no-store', headers: { apikey: KEY, Authorization: 'Bearer ' + tok, ...(opt.body && !(opt.body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}), ...(opt.headers || {}) } });
+  const tx = await r.text(); let d = null; try { d = tx ? JSON.parse(tx) : null; } catch { d = tx; }
+  if (!r.ok) { const e = new Error((d && (d.message || d.error)) || 'HTTP ' + r.status); e.status = r.status; e.code = d && d.code; if (r.status === 401) e.auth = true; throw e; }
+  return d;
+}
+async function findAdmin() {
+  for (const s of sessions()) {
+    const id = sub(s.t); if (!id) continue;
+    try {
+      const rows = await api(`/rest/v1/staff_profiles?select=role,display_name,is_active&user_id=eq.${encodeURIComponent(id)}`, {}, s.t);
+      const p = rows && rows[0];
+      if (p && p.is_active && String(p.role) === 'admin') return { key: s.k, name: p.display_name };
+    } catch {}
+  }
+  return null;
+}
+function gate(title, text, retry) {
+  $('#app').hidden = true; $('#gate').hidden = false;
+  $('#gT').textContent = title; $('#gP').textContent = text; $('#gR').hidden = !retry;
+}
+$('#gR').addEventListener('click', () => start());
+
+/* ---------- veri ---------- */
+let raw = null;        // public_menu() sonucu
+let S = {};            // düzenlenen ayarlar
+let saved = '{}';      // son kaydedilen hâl
+let hist = [];
+let view = null;       // KS.apply sonucu
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+async function start() {
+  gate('Kontrol ediliyor…', 'Yönetici oturumunuz aranıyor.', false);
+  const a = await findAdmin();
+  if (!a) {
+    const any = sessions().length;
+    return gate('Yönetici girişi gerekli', any
+      ? 'Bu ekranı yalnızca yöneticiler kullanabilir. Yönetici hesabıyla, panelin Yönetici sekmesinden giriş yapın.'
+      : 'Panelin Yönetici sekmesinden giriş yapın, sonra "Tekrar dene"ye basın.', true);
+  }
+  authKey = a.key; $('#who').textContent = a.name ? 'Yönetici: ' + a.name : '';
+  try {
+    raw = await api('/rest/v1/rpc/public_menu', { method: 'POST', body: '{}' });
+  } catch (e) {
+    return gate('Menü yüklenemedi', e.code === 'PGRST202' ? 'Kurulum SQL dosyası henüz Supabase\'de çalıştırılmamış.' : e.message, true);
+  }
+  S = clone(raw.site || {}); saved = JSON.stringify(S); hist = [];
+  $('#gate').hidden = true; $('#app').hidden = false;
+  fillCatFilter(); render();
+}
+
+/* ---------- değişiklik yardımcıları ---------- */
+const P = (id) => ((S.products = S.products || {})[id] = S.products[id] || {});
+const C = (id) => ((S.categories = S.categories || {})[id] = S.categories[id] || {});
+function change(fn, rerender = true) {
+  hist.push(JSON.stringify(S)); if (hist.length > 60) hist.shift();
+  fn(); status(); if (rerender) render();
+}
+function status(msg, cls) {
+  const dirty = JSON.stringify(S) !== saved;
+  const st = $('#st');
+  st.textContent = msg || (dirty ? 'Kaydedilmemiş değişiklikler var' : 'Tüm değişiklikler kaydedildi');
+  st.className = 'st ' + (cls || (dirty ? 'dirty' : ''));
+  $('#save').disabled = !dirty; $('#undo').disabled = !hist.length;
+}
+$('#undo').addEventListener('click', () => { if (!hist.length) return; S = JSON.parse(hist.pop()); status(); render(); });
+addEventListener('beforeunload', (e) => { if (JSON.stringify(S) !== saved) { e.preventDefault(); e.returnValue = ''; } });
+
+$('#save').addEventListener('click', async () => {
+  const b = $('#save'); b.disabled = true; status('Kaydediliyor…');
+  try {
+    clean(S);
+    await api('/rest/v1/rpc/save_menu_site', { method: 'POST', body: JSON.stringify({ p_settings: S }) });
+    saved = JSON.stringify(S); hist = []; status('Kaydedildi ✓ Menüde birkaç saniye içinde görünür', 'ok');
+  } catch (e) {
+    status(e.auth ? 'Oturum süresi doldu: Yönetici sekmesini açıp tekrar kaydedin' : e.status === 403 || e.code === '42501' ? 'Yetki yok: yalnızca yöneticiler kaydedebilir' : 'Kaydedilemedi: ' + e.message, 'err');
+    b.disabled = false;
+  }
+});
+function clean(s) { // boş kayıtları temizle
+  for (const g of ['products', 'categories']) if (s[g]) for (const [k, v] of Object.entries(s[g])) if (!Object.keys(v).length) delete s[g][k];
+}
+
+/* ---------- görünüm ---------- */
+const thumb = (url, label) => url ? `<img src="${esc(url)}" alt="" loading="lazy">${label ? `<span>${label}</span>` : ''}` : `<img class="lg" src="logo.png" alt="">${label ? `<span>${label}</span>` : ''}`;
+let tab = 'urunler';
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  tab = b.dataset.t;
+  document.querySelectorAll('.tab').forEach((x) => x.setAttribute('aria-selected', x === b));
+  for (const id of ['urunler', 'kategoriler', 'saglik', 'genel']) $('#' + id).hidden = id !== tab;
+  render();
+}));
+function fillCatFilter() {
+  const v = KS.apply({ ...raw, site: S });
+  $('#fc').innerHTML = '<option value="">Tüm kategoriler</option>' + v.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+}
+$('#q').addEventListener('input', () => renderProducts());
+$('#fc').addEventListener('change', () => renderProducts());
+
+function render() {
+  view = KS.apply({ ...raw, site: S });
+  if (tab === 'urunler') renderProducts(); else if (tab === 'kategoriler') renderCats(); else if (tab === 'saglik') renderHealth(); else renderGeneral();
+}
+function renderProducts() {
+  const q = norm($('#q').value.trim()), fc = $('#fc').value;
+  let html = '';
+  for (const c of view.categories) {
+    if (fc && c.id !== fc) continue;
+    const items = view.products.filter((p) => p.category_id === c.id && (!q || norm(p.name).includes(q) || norm(p.raw).includes(q)));
+    if (!items.length) continue;
+    html += `<h2 class="cat-h">${esc(c.name)}</h2>` + items.map((p) => {
+      const o = (S.products || {})[p.id] || {};
+      const lbl = o.photo === undefined ? 'Otomatik' : o.photo === '' ? 'Yok' : '';
+      return `<div class="row${p.hidden ? ' off' : ''}" data-id="${esc(p.id)}">
+        <button type="button" class="ph" data-ph="p" aria-label="${esc(p.name)} fotoğrafını değiştir">${thumb(p.photo, lbl)}</button>
+        <div class="f"><label>Menüde görünen ad</label><input data-f="name" value="${esc(p.name)}" placeholder="${esc(p.raw)}">
+          <div class="meta">Panelde: ${esc(p.raw)} · <b>${fmt.format(p.price_kurus / 100)} ₺</b>${p.is_available === false ? ' · Tükendi' : ''}</div></div>
+        <div class="f f2"><label>İçerik</label><textarea data-f="desc" rows="2" placeholder="Örn. Espresso, sıcak süt">${esc(p.description || '')}</textarea></div>
+        <div class="tg"><button type="button" class="sw" data-f="featured" aria-pressed="${p.featured}">★ Öne çıkan</button>
+          <button type="button" class="sw hid" data-f="hidden" aria-pressed="${p.hidden}">${p.hidden ? 'Menüde gizli' : 'Menüde görünür'}</button></div>
+      </div>`;
+    }).join('');
+  }
+  $('#plist').innerHTML = html || '<p class="note">Sonuç yok.</p>';
+}
+$('#plist').addEventListener('change', (e) => {
+  const row = e.target.closest('.row'); if (!row) return; const id = row.dataset.id, f = e.target.dataset.f, v = e.target.value;
+  const p = view.products.find((x) => x.id === id);
+  if (f === 'name') change(() => { const n = v.trim(); if (!n) delete P(id).name; else P(id).name = n; }, false);
+  if (f === 'desc') change(() => { const d = v.trim(); if (d === (p.defDesc || '')) delete P(id).desc; else P(id).desc = d; }, false);
+  view = KS.apply({ ...raw, site: S });
+});
+$('#plist').addEventListener('click', (e) => {
+  const row = e.target.closest('.row'); if (!row) return; const id = row.dataset.id;
+  const sw = e.target.closest('.sw');
+  if (sw) { const f = sw.dataset.f, on = sw.getAttribute('aria-pressed') !== 'true'; change(() => { P(id)[f] = on; }); return; }
+  if (e.target.closest('[data-ph]')) openPicker('p', id);
+});
+
+function renderCats() {
+  const cs = view.categories;
+  $('#clist').innerHTML = cs.map((c, i) => {
+    const o = (S.categories || {})[c.id] || {};
+    const lbl = o.photo === undefined ? 'Otomatik' : o.photo === '' ? 'Yok' : '';
+    const n = view.products.filter((p) => p.category_id === c.id).length;
+    return `<div class="crow" data-id="${esc(c.id)}">
+      <div class="mv"><button type="button" data-mv="-1" ${i ? '' : 'disabled'} aria-label="Yukarı taşı">↑</button><button type="button" data-mv="1" ${i < cs.length - 1 ? '' : 'disabled'} aria-label="Aşağı taşı">↓</button></div>
+      <button type="button" class="ph" data-ph="c" aria-label="${esc(c.name)} fotoğrafını değiştir">${thumb(c.photo, lbl)}</button>
+      <div class="f"><label>Menüde görünen ad</label><input data-f="name" value="${esc(c.name)}" placeholder="${esc(c.raw)}"><div class="meta">Panelde: ${esc(c.raw)} · ${n} ürün</div></div>
+    </div>`;
+  }).join('');
+}
+$('#clist').addEventListener('click', (e) => {
+  const row = e.target.closest('.crow'); if (!row) return; const id = row.dataset.id;
+  const mv = e.target.closest('[data-mv]');
+  if (mv) {
+    const ids = view.categories.map((c) => c.id), i = ids.indexOf(id), j = i + Number(mv.dataset.mv);
+    if (j < 0 || j >= ids.length) return;
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+    change(() => { S.categoryOrder = ids; }); fillCatFilter(); return;
+  }
+  if (e.target.closest('[data-ph]')) openPicker('c', id);
+});
+$('#clist').addEventListener('change', (e) => {
+  const row = e.target.closest('.crow'); if (!row || e.target.dataset.f !== 'name') return;
+  const id = row.dataset.id, n = e.target.value.trim();
+  change(() => { if (!n) delete C(id).name; else C(id).name = n; }); fillCatFilter();
+});
+
+const HT = [
+  ['healthIntro', 'Sağlık bölümü giriş yazısı'], ['allergenNote', 'Çapraz bulaşma notu'],
+  ['energyNote', 'Enerji (kalori) notu', 'Örn. Enerji değerleri bir porsiyon içindir ve yaklaşıktır.'],
+  ['alcoholNote', 'Alkol ve domuz içeriği notu', 'Örn. Ürünlerimiz alkol ve domuz kaynaklı bileşen içermez.'],
+];
+function renderHealth() {
+  const g = view.general;
+  $('#htexts').innerHTML = HT.map(([k, l, ph]) => `<div class="f full"><label for="h_${k}">${l}</label><textarea id="h_${k}" data-k="${k}" rows="2" placeholder="${esc(ph || '')}">${esc(g[k])}</textarea></div>`).join('');
+  renderHealthList();
+}
+function renderHealthList() {
+  const q = norm($('#hq').value.trim());
+  let html = '';
+  for (const c of view.categories) {
+    const items = view.products.filter((p) => p.category_id === c.id && (!q || norm(p.name).includes(q)));
+    if (!items.length) continue;
+    html += `<h3 class="cat-h" style="font-size:20px">${esc(c.name)}</h3>` + items.map((p) => `<div class="hrow" data-id="${esc(p.id)}">
+      <div class="hd2"><b>${esc(p.name)}</b>
+        <span class="st2 ${p.allergenSuggested ? 's' : p.allergenSet ? 'y' : 'n'}">${p.allergenSuggested ? 'Önerilen · kontrol edin' : p.allergenSet ? 'Onaylandı' : 'Bilgi yok'}</span>
+        ${p.allergenSuggested ? '<button type="button" class="ch none" data-al="_ok" aria-pressed="false">✓ Doğru, onayla</button>' : ''}
+        <label class="kcal">kcal <input type="number" min="0" max="5000" inputmode="numeric" data-kcal value="${p.kcal || ''}"></label></div>
+      <div class="chs">${KS.ALLERGENS.map(([k, n]) => `<button type="button" class="ch" data-al="${k}" aria-pressed="${p.allergens.includes(k)}">${esc(n)}</button>`).join('')}
+        <button type="button" class="ch none" data-al="_none" aria-pressed="${p.allergenSet && !p.allergens.length}">Alerjen içermez</button>
+        ${p.allergenSet ? '<button type="button" class="ch clr" data-al="_clr">Bilgiyi sil</button>' : ''}</div>
+    </div>`).join('');
+  }
+  $('#hlist').innerHTML = html || '<p class="note">Sonuç yok.</p>';
+}
+$('#hq').addEventListener('input', renderHealthList);
+$('#okAll').addEventListener('click', () => {
+  const sug = view.products.filter((p) => p.allergenSuggested); if (!sug.length) return toast('Onay bekleyen öneri yok');
+  change(() => { for (const p of sug) P(p.id).allergens = [...p.allergens]; }, false);
+  view = KS.apply({ ...raw, site: S }); renderHealthList(); toast(sug.length + ' ürün onaylandı. Kaydetmeyi unutmayın.');
+});
+$('#htexts').addEventListener('change', (e) => {
+  const k = e.target.dataset.k; if (!k) return;
+  change(() => { (S.general = S.general || {})[k] = e.target.value.trim(); }, false);
+});
+$('#hlist').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-al]'); if (!b) return;
+  const id = b.closest('.hrow').dataset.id, k = b.dataset.al;
+  change(() => {
+    const o = P(id);
+    const cur = view.products.find((x) => x.id === id);
+    if (k === '_clr') o.allergens = null;
+    else if (k === '_none') o.allergens = [];
+    else if (k === '_ok') o.allergens = [...cur.allergens];
+    else { const a = new Set(Array.isArray(o.allergens) ? o.allergens : cur.allergens); a.has(k) ? a.delete(k) : a.add(k); o.allergens = [...a]; }
+  }, false);
+  view = KS.apply({ ...raw, site: S }); renderHealthList();
+});
+$('#hlist').addEventListener('change', (e) => {
+  if (!e.target.matches('[data-kcal]')) return;
+  const id = e.target.closest('.hrow').dataset.id, v = Math.round(Number(e.target.value));
+  change(() => { if (v > 0) P(id).kcal = v; else delete P(id).kcal; }, false);
+  view = KS.apply({ ...raw, site: S });
+});
+
+const GEN = [
+  ['announcement', 'Duyuru şeridi', 'Örn. Hafta içi 08:00–12:00 kahvaltıda çay sınırsız', true],
+  ['address', 'Adres', 'Örn. Atatürk Cd. No:1, Sivas'], ['mapsUrl', 'Google Haritalar linki', 'https://maps.app.goo.gl/…'],
+  ['phone', 'Telefon', '05xx xxx xx xx'], ['hours', 'Çalışma saatleri', 'Her gün 08:00 – 00:00'],
+  ['instagram', 'Instagram kullanıcı adı', 'kocaksplus'], ['wifi', 'Wi-Fi adı', ''], ['wifiPass', 'Wi-Fi şifresi', ''],
+];
+function renderGeneral() {
+  const g = view.general;
+  $('#gen').innerHTML = GEN.map(([k, l, ph, full]) => `<div class="f${full ? ' full' : ''}"><label for="g_${k}">${l}</label><input id="g_${k}" data-k="${k}" value="${esc(g[k])}" placeholder="${esc(ph)}"></div>`).join('');
+}
+$('#gen').addEventListener('change', (e) => {
+  const k = e.target.dataset.k; if (!k) return; const v = e.target.value.trim();
+  if (k === 'mapsUrl' && v && !/^https:\/\//.test(v)) { toast('Harita linki https:// ile başlamalı'); return; }
+  change(() => { (S.general = S.general || {})[k] = v; }, false);
+});
+
+/* ---------- fotoğraf seçici ---------- */
+let pick = null;
+function openPicker(kind, id) {
+  const item = kind === 'p' ? view.products.find((p) => p.id === id) : view.categories.find((c) => c.id === id);
+  const o = ((kind === 'p' ? S.products : S.categories) || {})[id] || {};
+  pick = { kind, id };
+  const auto = item.autoPhoto ? LABELS[item.autoPhoto.slice(4)] || item.autoPhoto.slice(4) : 'yok';
+  $('#md').innerHTML = `<div class="md-h"><h3 id="mdT">${esc(item.name)} · fotoğraf</h3><button type="button" class="x" aria-label="Kapat">×</button></div>
+    <div class="opts">
+      <button type="button" class="btn g" data-pick="upload">Bilgisayardan / telefondan yükle</button>
+      <button type="button" class="btn" data-pick="auto" ${o.photo === undefined ? 'aria-pressed="true"' : ''}>Otomatik (${esc(auto)})</button>
+      <button type="button" class="btn" data-pick="none">Fotoğrafsız</button>
+    </div>
+    <p class="note">Ya da hazır fotoğraflardan seçin:</p>
+    <div class="lib">${KS.LIBRARY.map((k) => `<button type="button" data-pick="lib:${k}" aria-pressed="${o.photo === 'lib:' + k}"><img src="photos/${k}.jpg" alt="" loading="lazy"><span>${esc(LABELS[k] || k)}</span></button>`).join('')}</div>`;
+  $('#ov').classList.add('on');
+}
+const closePicker = () => { $('#ov').classList.remove('on'); pick = null; };
+$('#ov').addEventListener('click', (e) => {
+  if (e.target.id === 'ov' || e.target.closest('.x')) return closePicker();
+  const b = e.target.closest('[data-pick]'); if (!b || !pick) return;
+  const v = b.dataset.pick;
+  if (v === 'upload') { $('#file').click(); return; }
+  setPhoto(v === 'auto' ? undefined : v === 'none' ? '' : v);
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closePicker(); });
+function setPhoto(v) {
+  const { kind, id } = pick;
+  change(() => { const o = kind === 'p' ? P(id) : C(id); if (v === undefined) delete o.photo; else o.photo = v; });
+  closePicker();
+}
+$('#file').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !pick) return;
+  const cur = pick; toast('Fotoğraf yükleniyor…');
+  try {
+    const blob = await shrink(f, 1200);
+    const path = `${cur.kind === 'p' ? 'urun' : 'kategori'}/${String(cur.id).replace(/[^\w-]/g, '')}-${Date.now()}.jpg`;
+    await api(`/storage/v1/object/menu/${path}`, { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' } });
+    pick = cur; setPhoto(`${URL_}/storage/v1/object/public/menu/${path}`);
+    toast('Fotoğraf yüklendi. Kaydetmeyi unutmayın.');
+  } catch (err) {
+    toast(err.auth ? 'Oturum süresi doldu' : err.status === 403 ? 'Yükleme yetkisi yok' : 'Yüklenemedi: ' + err.message);
+  }
+});
+function shrink(file, max) {
+  return new Promise((res, rej) => {
+    const im = new Image(); const u = URL.createObjectURL(file);
+    im.onload = () => {
+      const s = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob((b) => b ? res(b) : rej(new Error('Görsel işlenemedi')), 'image/jpeg', 0.82);
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Görsel okunamadı')); };
+    im.src = u;
+  });
+}
+
+start();
+}
+</script>
+</body>
+</html>
